@@ -21,14 +21,15 @@
   <div class="ready-text" style="color: var(--pink-dark);" aria-hidden="true">ARE YOU READY?</div>
   <div class="countdown" id="countdown" aria-live="polite" hidden></div>
   <aside class="site-music-player" id="siteMusicPlayer" aria-label="Music player" hidden>
-    <button class="music-control" id="musicBackButton" type="button" aria-label="Rewind 10 seconds">Back</button>
-    <button class="music-play" id="musicPlayButton" type="button" aria-label="Pause music" aria-pressed="true">Pause</button>
+    <div class="music-drag-handle" aria-hidden="true">♪</div>
     <div class="music-details">
-      <span class="music-label">now playing</span>
       <strong id="musicTrackTitle">Birthday magic</strong>
+      <span class="music-label">now playing</span>
       <input class="music-seek" id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Music position" />
     </div>
-    <button class="music-control" id="musicForwardButton" type="button" aria-label="Forward 10 seconds">Next</button>
+    <button class="music-control" id="musicBackButton" type="button" aria-label="Rewind 10 seconds">‹</button>
+    <button class="music-play" id="musicPlayButton" type="button" aria-label="Pause music" aria-pressed="true">Ⅱ</button>
+    <button class="music-control" id="musicForwardButton" type="button" aria-label="Forward 10 seconds">›</button>
   </aside>
 
   <main class="stage">

@@ -146,6 +146,132 @@ function warmDetailImages(title) {
   }
 }
 
+function showMusicPlayer() {
+  siteMusicPlayer.hidden = false;
+  siteMusicPlayer.classList.add("is-visible");
+}
+
+function clampMusicPlayerPosition(x, y) {
+  const rect = siteMusicPlayer.getBoundingClientRect();
+  const padding = 10;
+  const maxX = window.innerWidth - rect.width - padding;
+  const maxY = window.innerHeight - rect.height - padding;
+
+  return {
+    x: Math.max(padding, Math.min(maxX, x)),
+    y: Math.max(padding, Math.min(maxY, y)),
+  };
+}
+
+function moveMusicPlayer(x, y) {
+  const position = clampMusicPlayerPosition(x, y);
+  siteMusicPlayer.style.left = `${position.x}px`;
+  siteMusicPlayer.style.top = `${position.y}px`;
+  siteMusicPlayer.style.right = "auto";
+  siteMusicPlayer.style.bottom = "auto";
+}
+
+function startMusicDrag(event) {
+  if (event.target.closest("button, input")) {
+    return;
+  }
+
+  const rect = siteMusicPlayer.getBoundingClientRect();
+  musicDrag = {
+    offsetX: event.clientX - rect.left,
+    offsetY: event.clientY - rect.top,
+  };
+  siteMusicPlayer.classList.add("is-dragging");
+  siteMusicPlayer.setPointerCapture(event.pointerId);
+}
+
+function dragMusicPlayer(event) {
+  if (!musicDrag) {
+    return;
+  }
+
+  moveMusicPlayer(event.clientX - musicDrag.offsetX, event.clientY - musicDrag.offsetY);
+}
+
+function stopMusicDrag(event) {
+  if (!musicDrag) {
+    return;
+  }
+
+  musicDrag = null;
+  siteMusicPlayer.classList.remove("is-dragging");
+
+  if (siteMusicPlayer.hasPointerCapture(event.pointerId)) {
+    siteMusicPlayer.releasePointerCapture(event.pointerId);
+  }
+}
+
+function updateMusicButton() {
+  const paused = musicAudio.paused;
+  musicPlayButton.textContent = paused ? "▶" : "Ⅱ";
+  musicPlayButton.setAttribute("aria-label", paused ? "Play music" : "Pause music");
+  musicPlayButton.setAttribute("aria-pressed", String(!paused));
+}
+
+function playTrack(key, restart = false) {
+  const track = musicTracks[key];
+
+  if (!track) {
+    return;
+  }
+
+  if (activeTrackKey !== key) {
+    musicAudio.src = track.src;
+    musicAudio.loop = Boolean(track.loop);
+    activeTrackKey = key;
+    musicTrackTitle.textContent = track.title;
+    restart = true;
+  }
+
+  if (restart) {
+    musicAudio.currentTime = 0;
+  }
+
+  showMusicPlayer();
+  musicAudio.play().catch(() => {
+    updateMusicButton();
+  });
+  updateMusicButton();
+}
+
+function startBoxSound() {
+  if (boxSoundStopped || surprise.classList.contains("is-open") || !boxAudio.paused) {
+    return;
+  }
+
+  boxAudio.currentTime = 0;
+  boxAudio.play().catch(() => {});
+}
+
+function stopBoxSound() {
+  boxSoundStopped = true;
+  boxAudio.pause();
+  boxAudio.currentTime = 0;
+  boxAudio.removeAttribute("src");
+  boxAudio.load();
+}
+
+function seekMusic(delta) {
+  if (!Number.isFinite(musicAudio.duration)) {
+    return;
+  }
+
+  musicAudio.currentTime = Math.max(0, Math.min(musicAudio.duration, musicAudio.currentTime + delta));
+}
+
+function updateMusicProgress() {
+  if (seekingMusic || !Number.isFinite(musicAudio.duration) || musicAudio.duration <= 0) {
+    return;
+  }
+
+  musicSeek.value = String((musicAudio.currentTime / musicAudio.duration) * 100);
+}
+
 function registerAssetCache() {
   if (!("serviceWorker" in navigator) || window.location.protocol === "file:") {
     return;
@@ -539,6 +665,8 @@ let friendTypingTimers = [];
 let friendObserver = null;
 let activeTrackKey = "";
 let seekingMusic = false;
+let musicDrag = null;
+let boxSoundStopped = false;
 
 function queueNextSlide() {
   clearInterval(slideTimer);
@@ -797,6 +925,8 @@ function openGift() {
     return;
   }
 
+  stopBoxSound();
+  playTrack("birthday", true);
   giftButton.setAttribute("aria-label", "Birthday present opened");
   giftButton.disabled = true;
 
@@ -853,6 +983,18 @@ function stopOdunPage() {
   clearInterval(odunMotionTimer);
   chalkTimer = null;
   odunMotionTimer = null;
+  odunMotionGallery.replaceChildren();
+  odunMotionGallery.className = "odun-motion-gallery";
+  chalkLetterText.textContent = "";
+}
+
+function stopFriendsPage() {
+  friendTypingTimers.forEach((timer) => clearInterval(timer));
+  friendTypingTimers = [];
+  if (friendObserver) {
+    friendObserver.disconnect();
+    friendObserver = null;
+  }
 }
 
 function stopFamilyPage() {
@@ -862,6 +1004,23 @@ function stopFamilyPage() {
     familyObserver.disconnect();
     familyObserver = null;
   }
+}
+
+function typeFriendLetter(target, text, speed, chunkSize) {
+  let index = 0;
+  target.textContent = "";
+
+  const timer = window.setInterval(() => {
+    target.textContent += text.slice(index, index + chunkSize);
+    index += chunkSize;
+
+    if (index >= text.length) {
+      clearInterval(timer);
+      friendTypingTimers = friendTypingTimers.filter((item) => item !== timer);
+    }
+  }, speed);
+
+  friendTypingTimers.push(timer);
 }
 
 function startChalkLetter() {
@@ -882,31 +1041,70 @@ function startChalkLetter() {
 
 function renderOdunMotionFrames() {
   odunMotionGallery.replaceChildren();
+  odunMotionGallery.className = `odun-motion-gallery odun-layout-${activeOdunSlide + 1}`;
 
   for (let i = 0; i < 3; i += 1) {
     const figure = document.createElement("figure");
     const img = document.createElement("img");
-    const imageIndex = (odunMotionStep + i * 5) % odunImages.length;
+    const imageIndex = activeOdunSlide * 3 + i;
 
-    figure.className = `odun-frame odun-frame-${i + 1} odun-style-${((odunMotionStep + i) % 4) + 1}`;
+    figure.className = `odun-frame lace-photo frame-style-${((activeOdunSlide + i) % 6) + 1} odun-frame-${i + 1}`;
     setupImage(img, odunImages[imageIndex], i === 0 ? "high" : "auto");
     figure.append(img);
     odunMotionGallery.append(figure);
   }
 
-  odunMotionStep = (odunMotionStep + 1) % odunImages.length;
+  const sticker = document.createElement("span");
+  const doodleOne = document.createElement("span");
+  const doodleTwo = document.createElement("span");
+
+  sticker.className = "odun-sticker";
+  sticker.textContent = ["bestie files", "soft chaos", "receipts", "cute evidence", "very unserious", "forever coded"][activeOdunSlide];
+  doodleOne.className = "odun-doodle odun-doodle-one";
+  doodleTwo.className = "odun-doodle odun-doodle-two";
+  odunMotionGallery.append(sticker, doodleOne, doodleTwo);
+
+  activeOdunSlide = (activeOdunSlide + 1) % 6;
+  odunMotionStep = activeOdunSlide;
 }
 
 function startOdunMotionGallery() {
   clearInterval(odunMotionTimer);
   odunMotionStep = 0;
+  activeOdunSlide = 0;
   renderOdunMotionFrames();
-  odunMotionTimer = window.setInterval(renderOdunMotionFrames, 6500);
+  odunMotionTimer = window.setInterval(renderOdunMotionFrames, 7200);
 }
 
 function renderFriendsPage() {
+  stopFriendsPage();
   friendsPage.replaceChildren();
   const fragment = document.createDocumentFragment();
+
+  if ("IntersectionObserver" in window) {
+    friendObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || entry.target.dataset.typed === "true") {
+            return;
+          }
+
+          entry.target.dataset.typed = "true";
+          typeFriendLetter(
+            entry.target._friendCopy,
+            entry.target._friendText,
+            entry.target._friendSpeed,
+            entry.target._friendChunk
+          );
+
+          if (friendObserver) {
+            friendObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { root: heartDetail, threshold: 0.18 }
+    );
+  }
 
   friendLetters.forEach((friend, index) => {
     const row = document.createElement("article");
@@ -924,7 +1122,7 @@ function renderFriendsPage() {
 
     label.textContent = friend.opener;
     title.textContent = friend.name;
-    body.textContent = friend.letter;
+    body.textContent = "";
 
     if (friend.image) {
       const img = document.createElement("img");
@@ -940,7 +1138,17 @@ function renderFriendsPage() {
 
     letter.append(label, title, body);
     row.append(photo, letter);
+    row._friendCopy = body;
+    row._friendText = friend.letter;
+    row._friendSpeed = 44 + index * 4;
+    row._friendChunk = index > 1 ? 4 : 3;
     fragment.append(row);
+
+    if (friendObserver) {
+      friendObserver.observe(row);
+    } else if (index === 0) {
+      typeFriendLetter(body, friend.letter, 44, 3);
+    }
   });
 
   friendsPage.append(fragment);
@@ -1047,6 +1255,7 @@ function openHeartDetail(card) {
   makeHeartBurst(x, y);
   warmDetailImages(title);
   stopOdunPage();
+  stopFriendsPage();
   stopFamilyPage();
   heartDetail.classList.toggle("is-me-detail", title === "me");
   heartDetail.classList.toggle("is-odun-detail", title === "Odun & I");
@@ -1059,13 +1268,24 @@ function openHeartDetail(card) {
   detailTitle.textContent = title === "me" ? "Happy 23rd Birthday" : title;
   detailText.textContent = heartPages[title] || "A soft little birthday page, made just for you.";
   detailGallery.replaceChildren();
-  detailGallery.hidden = title !== "me";
-  odunPage.hidden = title !== "Odun & I";
-  friendsPage.hidden = title !== "F.R.I.E.N.D.S";
-  familyPage.hidden = title !== "Family";
+  friendsPage.replaceChildren();
+  familyPage.replaceChildren();
+  odunMotionGallery.replaceChildren();
+  chalkLetterText.textContent = "";
+  detailGallery.hidden = true;
+  odunPage.hidden = true;
+  friendsPage.hidden = true;
+  familyPage.hidden = true;
+  detailGallery.style.display = "none";
+  odunPage.style.display = "none";
+  friendsPage.style.display = "none";
+  familyPage.style.display = "none";
   slideshowButton.hidden = title !== "me";
 
   if (title === "me") {
+    detailGallery.hidden = false;
+    detailGallery.style.display = "";
+    playTrack("me", true);
     meGalleryImages.forEach((src, index) => {
       const frame = document.createElement("figure");
       const img = document.createElement("img");
@@ -1078,18 +1298,28 @@ function openHeartDetail(card) {
   }
 
   if (title === "Odun & I") {
-    detailTitle.textContent = "Odun & I";
+    odunPage.hidden = false;
+    odunPage.style.display = "";
+    playTrack("odun", true);
+    detailTitle.textContent = "Happy 23rd Birthday";
     detailText.textContent = "";
     startChalkLetter();
     startOdunMotionGallery();
   }
 
   if (title === "F.R.I.E.N.D.S") {
+    friendsPage.hidden = false;
+    friendsPage.style.display = "";
+    playTrack("friends", true);
+    detailTitle.textContent = "Happy 23rd Birthday";
     detailText.textContent = "";
     renderFriendsPage();
   }
 
   if (title === "Family") {
+    familyPage.hidden = false;
+    familyPage.style.display = "";
+    playTrack("family", true);
     detailText.textContent = "";
     renderFamilyPage();
   }
@@ -1159,6 +1389,7 @@ function renderSlide() {
 function startSlideshow() {
   heartDetail.classList.remove("is-visible");
   slideshowScene.hidden = false;
+  playTrack("me", true);
   warmImagesInBatches(meGalleryImages, lowPowerMode ? 3 : 5);
   slideshowPaused = false;
   pauseSlideButton.textContent = "Pause";
@@ -1219,7 +1450,18 @@ resizeCanvas();
 registerAssetCache();
 warmImage("images/giftbox.svg", "high");
 warmNextExperienceImages();
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+  resizeCanvas();
+  if (!siteMusicPlayer.hidden && siteMusicPlayer.style.left) {
+    const rect = siteMusicPlayer.getBoundingClientRect();
+    moveMusicPlayer(rect.left, rect.top);
+  }
+});
+giftButton.addEventListener("pointerenter", startBoxSound);
+giftButton.addEventListener("pointerdown", startBoxSound);
+giftButton.addEventListener("touchstart", startBoxSound, { passive: true });
+giftButton.addEventListener("focus", startBoxSound);
+giftButton.addEventListener("keydown", startBoxSound);
 giftButton.addEventListener("click", openGift);
 acceptButton.addEventListener("click", showHeartScene);
 
@@ -1265,4 +1507,51 @@ denyButton.addEventListener("click", () => {
 });
 
 heartCards.forEach((card) => {
-  card.a
+  card.addEventListener("click", () => openHeartDetail(card));
+});
+
+detailBackButton.addEventListener("click", () => {
+  clearInterval(slideTimer);
+  stopOdunPage();
+  stopFriendsPage();
+  stopFamilyPage();
+  heartDetail.classList.remove("is-visible");
+  window.setTimeout(() => {
+    heartDetail.hidden = true;
+    heartScene.classList.add("is-visible");
+  }, 140);
+});
+
+slideshowButton.addEventListener("click", startSlideshow);
+slideshowCloseButton.addEventListener("click", closeSlideshow);
+prevSlideButton.addEventListener("click", () => goToSlide(-1));
+pauseSlideButton.addEventListener("click", toggleSlideshowPause);
+nextSlideButton.addEventListener("click", () => goToSlide(1));
+soundToggle.addEventListener("click", toggleSound);
+musicPlayButton.addEventListener("click", () => {
+  if (musicAudio.paused) {
+    musicAudio.play().catch(() => {});
+  } else {
+    musicAudio.pause();
+  }
+  updateMusicButton();
+});
+musicBackButton.addEventListener("click", () => seekMusic(-10));
+musicForwardButton.addEventListener("click", () => seekMusic(10));
+musicSeek.addEventListener("input", () => {
+  seekingMusic = true;
+});
+musicSeek.addEventListener("change", () => {
+  if (Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+    musicAudio.currentTime = (Number(musicSeek.value) / 100) * musicAudio.duration;
+  }
+  seekingMusic = false;
+});
+musicAudio.addEventListener("timeupdate", updateMusicProgress);
+musicAudio.addEventListener("loadedmetadata", updateMusicProgress);
+musicAudio.addEventListener("play", updateMusicButton);
+musicAudio.addEventListener("pause", updateMusicButton);
+siteMusicPlayer.addEventListener("pointerdown", startMusicDrag);
+siteMusicPlayer.addEventListener("pointermove", dragMusicPlayer);
+siteMusicPlayer.addEventListener("pointerup", stopMusicDrag);
+siteMusicPlayer.addEventListener("pointercancel", stopMusicDrag);

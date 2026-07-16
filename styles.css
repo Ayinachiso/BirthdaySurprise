@@ -10,6 +10,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -660,7 +664,7 @@ body.heart-scene-active .birthday-scene {
 
 .odun-motion-gallery {
   position: relative;
-  min-height: min(780px, 82vh);
+  min-height: min(860px, 86vh);
   overflow: hidden;
   border-radius: 28px;
   background:
@@ -961,6 +965,18 @@ body.heart-scene-active .birthday-scene {
   font-size: clamp(1rem, 1.35vw, 1.16rem);
   font-weight: 650;
   line-height: 1.72;
+}
+
+.friend-copy::after {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  border-radius: 50% 50% 50% 8px;
+  background: #c21865;
+  content: "";
+  transform: rotate(-20deg) translateY(2px);
+  animation: familyPen 0.9s ease-in-out infinite;
 }
 
 .friend-paper-1 {
@@ -3837,5 +3853,490 @@ body.heart-scene-active .birthday-scene {
   .heart-detail,
   .slideshow-scene {
     transition-duration: 0.18s !important;
+  }
+}
+
+.site-music-player {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: min(430px, calc(100vw - 28px));
+  min-height: 54px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 160, 197, 0.28);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 9% 18%, #ffd35f 0 4px, transparent 5px),
+    radial-gradient(circle at 83% 72%, #ff6ca8 0 5px, transparent 6px),
+    linear-gradient(90deg, rgba(255, 91, 145, 0.16) 0 8px, transparent 8px 100%) 18px 8px / 80px 38px,
+    linear-gradient(135deg, rgba(38, 13, 28, 0.96), rgba(96, 36, 61, 0.96));
+  box-shadow:
+    0 22px 44px rgba(84, 20, 47, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.site-music-player.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.site-music-player.is-dragging {
+  cursor: grabbing;
+  transition: opacity 0.12s ease;
+}
+
+.music-drag-handle {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #ff5f9f;
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-shadow: 8px 5px 0 #ffd45f;
+}
+
+.music-control,
+.music-play {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid rgba(255, 185, 214, 0.32);
+  border-radius: 50%;
+  background: rgba(255, 210, 228, 0.14);
+  color: #fff7fb;
+  font-family: "Poppins", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.music-play {
+  min-width: 58px;
+  min-height: 40px;
+  border-radius: 999px;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff4f86, #ff709d);
+  color: #fff;
+  font-size: 1rem;
+  text-transform: uppercase;
+  box-shadow: 0 0 26px rgba(255, 82, 137, 0.44);
+}
+
+.music-details {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.music-label {
+  order: 2;
+  color: #ffcfe0;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.54rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.music-details strong {
+  order: 1;
+  overflow: hidden;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.82rem, 1.6vw, 1rem);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-seek {
+  order: 3;
+  width: 100%;
+  height: 4px;
+  accent-color: #ff5f9f;
+  cursor: pointer;
+}
+
+.detail-card.is-friends-page .odun-page,
+.detail-card.is-family-page .odun-page {
+  display: none !important;
+}
+
+.odun-motion-gallery {
+  isolation: isolate;
+}
+
+.odun-motion-gallery .odun-frame {
+  position: absolute;
+  aspect-ratio: 0.78;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  animation: odunFrameFloat 0.72s ease both;
+}
+
+.odun-motion-gallery .odun-frame img {
+  border-radius: 10px;
+}
+
+.odun-layout-1 .odun-frame-1 {
+  top: 7%;
+  left: 7%;
+  width: 37%;
+  transform: rotate(-9deg);
+}
+
+.odun-layout-1 .odun-frame-2 {
+  top: 28%;
+  left: 32%;
+  width: 37%;
+  transform: rotate(4deg);
+}
+
+.odun-layout-1 .odun-frame-3 {
+  right: 5%;
+  bottom: 7%;
+  width: 37%;
+  transform: rotate(10deg);
+}
+
+.odun-layout-2 .odun-frame-1 {
+  top: 7%;
+  left: 10%;
+  width: 38%;
+  transform: rotate(-4deg);
+}
+
+.odun-layout-2 .odun-frame-2 {
+  top: 7%;
+  right: 9%;
+  width: 38%;
+  transform: rotate(5deg);
+}
+
+.odun-layout-2 .odun-frame-3 {
+  left: 31%;
+  bottom: 7%;
+  width: 39%;
+  transform: rotate(-1deg);
+}
+
+.odun-layout-3 .odun-frame-1 {
+  top: 8%;
+  right: 8%;
+  width: 40%;
+  transform: rotate(8deg);
+}
+
+.odun-layout-3 .odun-frame-2 {
+  top: 22%;
+  left: 6%;
+  width: 35%;
+  transform: rotate(-8deg);
+}
+
+.odun-layout-3 .odun-frame-3 {
+  right: 20%;
+  bottom: 7%;
+  width: 39%;
+  transform: rotate(2deg);
+}
+
+.odun-layout-4 .odun-frame-1 {
+  top: 8%;
+  left: 8%;
+  width: 34%;
+  transform: rotate(3deg);
+}
+
+.odun-layout-4 .odun-frame-2 {
+  top: 16%;
+  right: 7%;
+  width: 42%;
+  transform: rotate(-5deg);
+}
+
+.odun-layout-4 .odun-frame-3 {
+  left: 12%;
+  bottom: 8%;
+  width: 38%;
+  transform: rotate(7deg);
+}
+
+.odun-layout-5 .odun-frame-1 {
+  top: 6%;
+  left: 28%;
+  width: 40%;
+  transform: rotate(-2deg);
+}
+
+.odun-layout-5 .odun-frame-2 {
+  left: 7%;
+  bottom: 9%;
+  width: 36%;
+  transform: rotate(8deg);
+}
+
+.odun-layout-5 .odun-frame-3 {
+  right: 7%;
+  bottom: 9%;
+  width: 36%;
+  transform: rotate(-8deg);
+}
+
+.odun-layout-6 .odun-frame-1 {
+  top: 9%;
+  left: 8%;
+  width: 40%;
+  transform: rotate(-7deg);
+}
+
+.odun-layout-6 .odun-frame-2 {
+  top: 8%;
+  right: 8%;
+  width: 36%;
+  transform: rotate(7deg);
+}
+
+.odun-layout-6 .odun-frame-3 {
+  left: 28%;
+  bottom: 8%;
+  width: 40%;
+  transform: rotate(1deg);
+}
+
+.odun-sticker,
+.odun-doodle {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.odun-sticker {
+  right: 9%;
+  top: 44%;
+  padding: 8px 13px;
+  border: 2px solid rgba(185, 14, 88, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #b90e58;
+  font-family: "Segoe Print", "Comic Sans MS", cursive;
+  font-size: clamp(0.72rem, 1.2vw, 0.96rem);
+  font-weight: 800;
+  transform: rotate(-7deg);
+}
+
+.odun-doodle-one {
+  left: 12%;
+  top: 45%;
+  width: 90px;
+  height: 62px;
+  border: 2px dashed rgba(185, 14, 88, 0.24);
+  border-radius: 48% 52% 44% 56%;
+  transform: rotate(16deg);
+}
+
+.odun-doodle-two {
+  right: 14%;
+  bottom: 19%;
+  width: 118px;
+  height: 44px;
+  border-bottom: 2px solid rgba(185, 14, 88, 0.28);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+
+.odun-layout-2 .odun-doodle-one {
+  left: 38%;
+  top: 52%;
+  width: 86px;
+  height: 86px;
+  border-style: dotted;
+}
+
+.odun-layout-3 .odun-doodle-two {
+  right: 44%;
+  bottom: 12%;
+}
+
+.odun-layout-4 .odun-sticker {
+  top: 8%;
+  right: 35%;
+}
+
+.odun-layout-5 .odun-doodle-one {
+  left: 45%;
+  top: 50%;
+  width: 70px;
+  height: 70px;
+}
+
+.odun-layout-6 .odun-sticker {
+  top: 50%;
+  right: 6%;
+}
+
+@media (max-width: 760px) {
+  .site-music-player {
+    left: 12px;
+    right: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(360px, calc(100vw - 24px));
+    min-height: 50px;
+    gap: 6px;
+    padding: 7px 9px;
+  }
+
+  .music-control,
+  .music-play {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 1rem;
+  }
+
+  .music-play {
+    min-width: 48px;
+    font-size: 0.9rem;
+  }
+
+  .music-drag-handle {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+
+  .music-label {
+    display: none;
+  }
+
+  .music-details strong {
+    font-size: 0.82rem;
+  }
+}
+
+/* Final page isolation: stop hidden/detail sections from leaking across hearts. */
+[hidden],
+.detail-card.is-me-gallery > .odun-page,
+.detail-card.is-me-gallery > .friends-page,
+.detail-card.is-me-gallery > .family-page,
+.detail-card.is-odun-page > .detail-gallery,
+.detail-card.is-odun-page > .friends-page,
+.detail-card.is-odun-page > .family-page,
+.detail-card.is-friends-page > .detail-gallery,
+.detail-card.is-friends-page > .odun-page,
+.detail-card.is-friends-page > .family-page,
+.detail-card.is-family-page > .detail-gallery,
+.detail-card.is-family-page > .odun-page,
+.detail-card.is-family-page > .friends-page {
+  display: none !important;
+}
+
+.detail-card:not(.is-me-gallery) > .detail-gallery,
+.detail-card:not(.is-odun-page) > .odun-page,
+.detail-card:not(.is-friends-page) > .friends-page,
+.detail-card:not(.is-family-page) > .family-page,
+.detail-card:not(.is-odun-page) .chalk-letter,
+.detail-card:not(.is-friends-page) .friend-letter-row,
+.detail-card:not(.is-family-page) .family-letter-row {
+  display: none !important;
+}
+
+.detail-card.is-odun-page > h2,
+.detail-card.is-friends-page > h2 {
+  display: block !important;
+  margin: 0 auto clamp(24px, 4vw, 42px);
+  color: #c21865;
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: clamp(4rem, 12vw, 9.5rem);
+  font-weight: 500;
+  line-height: 0.82;
+  text-align: center;
+  text-shadow: 0 8px 0 rgba(255, 255, 255, 0.72);
+}
+
+.detail-card.is-odun-page > .heart-kicker,
+.detail-card.is-friends-page > .heart-kicker,
+.detail-card.is-odun-page > #detailText,
+.detail-card.is-friends-page > #detailText {
+  display: none !important;
+}
+
+.detail-card.is-odun-page {
+  width: min(1240px, 100%);
+}
+
+.odun-motion-gallery .odun-frame {
+  width: 34% !important;
+  transform-origin: center;
+}
+
+.odun-layout-1 .odun-frame-1,
+.odun-layout-2 .odun-frame-1,
+.odun-layout-3 .odun-frame-1,
+.odun-layout-4 .odun-frame-1,
+.odun-layout-5 .odun-frame-1,
+.odun-layout-6 .odun-frame-1 {
+  top: 5% !important;
+  left: 6% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: rotate(0deg) !important;
+}
+
+.odun-layout-1 .odun-frame-2,
+.odun-layout-2 .odun-frame-2,
+.odun-layout-3 .odun-frame-2,
+.odun-layout-4 .odun-frame-2,
+.odun-layout-5 .odun-frame-2,
+.odun-layout-6 .odun-frame-2 {
+  top: 5% !important;
+  right: 6% !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: rotate(0deg) !important;
+}
+
+.odun-layout-1 .odun-frame-3,
+.odun-layout-2 .odun-frame-3,
+.odun-layout-3 .odun-frame-3,
+.odun-layout-4 .odun-frame-3,
+.odun-layout-5 .odun-frame-3,
+.odun-layout-6 .odun-frame-3 {
+  top: auto !important;
+  left: 33% !important;
+  right: auto !important;
+  bottom: 5% !important;
+  transform: rotate(0deg) !important;
+}
+
+@media (max-width: 760px) {
+  .detail-card.is-odun-page > h2,
+  .detail-card.is-friends-page > h2 {
+    font-size: clamp(3.2rem, 17vw, 6.2rem);
+  }
+
+  .odun-motion-gallery .odun-frame {
+    width: 34% !important;
   }
 }

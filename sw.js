@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
         const copy = response.clone();
         const url = new URL(event.request.url);
 
-        if (url.pathname.includes("/images/optimized/") || url.pathname.endsWith(".svg")) {
+        if (url.pathname.includes("/images/optimized/") || url.pathname.endsWith(".svg") || url.pathname.endsWith(".mp3")) {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
 
