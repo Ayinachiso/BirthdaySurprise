@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise</title>
+  <link rel="preload" href="images/giftbox.svg" as="image" fetchpriority="high" />
+  <link rel="preload" href="images/birthdaypennant-transparent.png" as="image" />
+  <link rel="preload" href="images/optimized/EO2_.jpg" as="image" />
+  <link rel="preload" href="images/optimized/EO1.jpg" as="image" />
+  <link rel="preload" href="images/me_heart.svg" as="image" />
+  <link rel="preload" href="images/odun_heart.svg" as="image" />
+  <link rel="preload" href="images/friends_heart.svg" as="image" />
+  <link rel="preload" href="images/family_heart.svg" as="image" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <canvas id="streamers" aria-hidden="true"></canvas>
+  <div class="ready-text" style="color: var(--pink-dark);" aria-hidden="true">ARE YOU READY?</div>
+  <div class="countdown" id="countdown" aria-live="polite" hidden></div>
+  <aside class="site-music-player" id="siteMusicPlayer" aria-label="Music player" hidden>
+    <button class="music-control" id="musicBackButton" type="button" aria-label="Rewind 10 seconds">Back</button>
+    <button class="music-play" id="musicPlayButton" type="button" aria-label="Pause music" aria-pressed="true">Pause</button>
+    <div class="music-details">
+      <span class="music-label">now playing</span>
+      <strong id="musicTrackTitle">Birthday magic</strong>
+      <input class="music-seek" id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Music position" />
+    </div>
+    <button class="music-control" id="musicForwardButton" type="button" aria-label="Forward 10 seconds">Next</button>
+  </aside>
+
+  <main class="stage">
+    <section class="surprise" aria-live="polite">
+      <button class="gift-button" id="giftButton" type="button" aria-label="Open birthday present">
+        <span class="gift-shadow" aria-hidden="true"></span>
+        <img class="gift" src="images/giftbox.svg" alt="" draggable="false" fetchpriority="high" decoding="async" />
+      </button>
+    </section>
+  </main>
+
+  <section class="birthday-scene" id="birthdayScene" aria-labelledby="birthdayTitle" hidden>
+    <img class="pennant" src="images/birthdaypennant-transparent.png" alt="" aria-hidden="true" draggable="false"
+      decoding="async" />
+
+    <svg class="cake-art" viewBox="0 0 420 420" aria-hidden="true">
+      <g class="sketch-lines" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="205" cy="342" rx="126" ry="24" />
+        <path d="M91 242 C116 216 302 216 327 242 L317 330 C287 359 123 359 96 330Z" />
+        <path d="M102 244 C145 270 275 270 318 244" />
+        <path d="M126 238 C118 279 115 301 101 329" />
+        <path d="M292 238 C302 276 304 303 318 328" />
+        <path d="M128 292 C164 313 244 314 287 293" />
+        <path d="M122 314 C163 337 250 337 296 312" />
+        <path d="M128 218 C156 190 259 190 288 218" />
+        <path d="M131 218 C160 241 257 242 287 218" />
+        <path d="M147 169 C166 147 252 146 272 169 L286 218 C258 241 160 240 132 218Z" />
+        <path d="M151 171 C181 193 242 193 272 171" />
+        <path d="M158 151 C180 133 241 132 264 151" />
+        <path
+          d="M132 257 C139 245 150 245 158 257 C166 269 178 269 187 257 C196 245 209 245 218 257 C227 269 240 269 249 257 C258 245 270 245 279 257" />
+        <path
+          d="M151 183 C160 174 170 174 178 183 C187 193 199 193 207 183 C216 174 228 174 236 183 C245 193 256 193 265 183" />
+        <path d="M155 331 C166 313 181 313 192 331" />
+        <path d="M218 334 C230 315 245 315 256 334" />
+        <path d="M128 330 C109 300 73 300 64 331 C92 318 107 348 128 330Z" />
+        <path d="M287 329 C307 299 343 300 353 331 C324 318 309 348 287 329Z" />
+        <path d="M119 316 C92 321 71 338 58 365" />
+        <path d="M297 315 C325 320 346 338 361 365" />
+        <path d="M158 124 L158 73" />
+        <path d="M185 119 L185 62" />
+        <path d="M212 116 L212 54" />
+        <path d="M239 119 L239 65" />
+        <path d="M266 126 L266 78" />
+        <path d="M149 73 C158 52 168 59 159 75 C151 65 145 61 149 73Z" />
+        <path d="M176 62 C186 39 197 48 186 64 C179 53 172 49 176 62Z" />
+        <path d="M203 54 C213 31 225 42 213 56 C206 44 199 41 203 54Z" />
+        <path d="M230 65 C239 43 250 52 240 67 C233 56 226 52 230 65Z" />
+        <path d="M257 78 C266 57 276 65 267 80 C260 69 253 66 257 78Z" />
+      </g>
+    </svg>
+
+    <div class="birthday-copy">
+      <svg class="birthday-title" id="birthdayTitle" viewBox="0 0 620 210" role="img"
+        aria-label="Happy Birthday Emelda">
+        <text x="12" y="78">Happy Birthday</text>
+        <text x="70" y="168">Emelda</text>
+      </svg>
+
+      <p class="birthday-question" id="birthdayQuestion">Will you accept this little birthday surprise?</p>
+      <div class="answer-actions" aria-label="Birthday answer choices">
+        <button class="accept-button" id="acceptButton" type="button">Accept</button>
+        <button class="deny-button" id="denyButton" type="button">Deny</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="heart-scene" id="heartScene" aria-labelledby="heartSceneTitle" hidden>
+    <div class="photo-decor polaroid top-left" aria-hidden="true">
+      <img src="images/optimized/EO2_.jpg" alt="" draggable="false" decoding="async" />
+    </div>
+    <div class="photo-decor polaroid top-right" aria-hidden="true">
+      <img src="images/optimized/EO1.jpg" alt="" draggable="false" decoding="async" />
+    </div>
+    <div class="photo-decor polaroid bottom-left" aria-hidden="true">
+      <img src="images/optimized/EO3.jpg" alt="" draggable="false" loading="lazy" decoding="async" />
+    </div>
+    <div class="photo-decor polaroid bottom-right" aria-hidden="true">
+      <img src="images/optimized/EO6_.jpg" alt="" draggable="false" loading="lazy" decoding="async" />
+    </div>
+    <img class="ribbon-link ribbon-top" src="images/ribbon.svg" alt="" aria-hidden="true" draggable="false" />
+    <img class="ribbon-link ribbon-bottom" src="images/ribbon.svg" alt="" aria-hidden="true" draggable="false" />
+    <img class="ribbon-link ribbon-left" src="images/ribbon.svg" alt="" aria-hidden="true" draggable="false" />
+    <img class="ribbon-link ribbon-right" src="images/ribbon.svg" alt="" aria-hidden="true" draggable="false" />
+
+    <div class="heart-copy">
+      <p class="heart-kicker">open them softly</p>
+      <h2 id="heartSceneTitle">Special for you</h2>
+    </div>
+
+    <div class="heart-grid" aria-label="Birthday memory choices">
+      <button class="heart-card" type="button" data-heart="me" aria-label="Open me heart">
+        <img class="heart-image" src="images/me_heart.svg" alt="" draggable="false" decoding="async" />
+      </button>
+      <button class="heart-card" type="button" data-heart="Odun & I" aria-label="Open Odun and I heart">
+        <img class="heart-image" src="images/odun_heart.svg" alt="" draggable="false" decoding="async" />
+      </button>
+      <button class="heart-card" type="button" data-heart="F.R.I.E.N.D.S" aria-label="Open friends heart">
+        <img class="heart-image" src="images/friends_heart.svg" alt="" draggable="false" decoding="async" />
+      </button>
+      <button class="heart-card" type="button" data-heart="Family" aria-label="Open family heart">
+        <img class="heart-image" src="images/family_heart.svg" alt="" draggable="false" decoding="async" />
+      </button>
+    </div>
+  </section>
+
+  <section class="heart-detail" id="heartDetail" aria-live="polite" hidden>
+    <button class="detail-back" id="detailBackButton" type="button" aria-label="Back to hearts">Back</button>
+    <div class="detail-card">
+      <p class="heart-kicker">a little page for</p>
+      <h2 id="detailTitle"></h2>
+      <p id="detailText"></p>
+      <div class="detail-gallery" id="detailGallery" hidden></div>
+      <div class="odun-page" id="odunPage" hidden>
+        <article class="chalk-letter" aria-label="Birthday letter">
+          <div class="chalk-tab">letter</div>
+          <div class="chalk-doodles" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <p id="chalkLetterText"></p>
+        </article>
+        <aside class="odun-motion-gallery" id="odunMotionGallery" aria-label="Odun and I photo motion gallery"></aside>
+      </div>
+      <div class="friends-page" id="friendsPage" hidden></div>
+      <div class="family-page" id="familyPage" hidden></div>
+      <button class="slideshow-button" id="slideshowButton" type="button" hidden>Roll the Emelda cinematic universe</button>
+    </div>
+  </section>
+
+  <section class="slideshow-scene" id="slideshowScene" aria-live="polite" hidden>
+    <div class="slideshow-shell" id="slideshowShell">
+      <div class="slideshow-orbit" aria-hidden="true"></div>
+      <div class="slideshow-topline">
+        <p class="heart-kicker">now presenting</p>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
+          <span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          Ambience
+        </button>
+      </div>
+      <h2>Emelda in motion</h2>
+      <div class="slide-stage" id="slideStage"></div>
+      <div class="slide-caption" id="slideCaption"></div>
+      <div class="slide-progress" aria-hidden="true"><span id="slideProgress"></span></div>
+      <div class="slide-controls" aria-label="Slideshow controls">
+        <button id="prevSlideButton" type="button" aria-label="Previous slide">Back</button>
+        <button id="pauseSlideButton" type="button" aria-label="Pause slideshow" aria-pressed="false">Pause</button>
+        <button id="nextSlideButton" type="button" aria-label="Next slide">Next</button>
+        <button id="slideshowCloseButton" type="button" aria-label="Close slideshow">X</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
